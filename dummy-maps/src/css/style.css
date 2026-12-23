@@ -1,0 +1,153 @@
+/* Change these to restyle every exported site. */
+:root {
+  --ink: #1d2b2a;
+  --muted: #5c6b69;
+  --line: #d5dcda;
+  --surface: #ffffff;
+  --page: #e9edec;
+  --accent: #0b6157;
+  --accent-soft: #e3efed;
+  --font: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --panel-width: max(20%, 240px); /* of the window; the map takes the rest */
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body { height: 100%; margin: 0; }
+
+body {
+  font: 14px/1.45 var(--font);
+  color: var(--ink);
+  background: var(--page);
+}
+
+#map { position: absolute; inset: 0 var(--panel-width) 0 0; background: var(--page); }
+#panel.collapsed ~ #map { right: 0; }
+.leaflet-container { font-family: var(--font); }
+
+.basemap-grey { filter: grayscale(1) contrast(0.85) brightness(1.08); }
+.pixelated img { image-rendering: pixelated; }
+
+/* Boxes: the full-height side panel on the right, and the legend */
+.panel {
+  position: absolute;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.side-panel { top: 0; right: 0; width: var(--panel-width); height: 100%; border-width: 0 0 0 1px; border-radius: 0; }
+.side-panel.collapsed { top: 12px; right: 12px; width: auto; max-width: 280px; height: auto; border-width: 1px; border-radius: 6px; }
+.panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px 10px;
+}
+h1 { margin: 0; font-size: 18px; line-height: 1.25; font-weight: 600; overflow-wrap: anywhere; }
+.panel-body { overflow-y: auto; padding: 0 16px 14px; }
+.about { margin-top: 10px; padding-bottom: 0; }
+.about:has(.description:empty) { display: none; }
+.description { margin: 6px 0 0; color: var(--muted); overflow-wrap: anywhere; }
+.description a { color: var(--accent); }
+.description :is(p, ul, ol, blockquote, h1, h2, h3, h4, h5, h6) { margin: 0 0 8px; }
+.description :is(ul, ol) { padding-left: 20px; }
+.description :is(h1, h2, h3, h4, h5, h6) { font-size: 15px; font-weight: 600; }
+.description h1 { font-size: 17px; }
+.description hr { margin: 10px 0; border: 0; border-top: 1px solid var(--line); }
+
+button { font: inherit; color: inherit; cursor: pointer; }
+.fold, .link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: 13px;
+}
+.fold:hover, .link-button:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.collapsed .panel-body { display: none; }
+.collapsed .panel-head { padding-bottom: 14px; }
+
+/* One block per map */
+.map-item { border-top: 1px solid var(--line); padding: 10px 0; }
+#basemaps .map-item, #maps:last-child .map-item:last-child { padding-bottom: 0; }
+h2 { margin: 0; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.map-row { display: flex; align-items: center; gap: 10px; }
+.map-row input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; flex: none; }
+.map-name {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  text-align: left;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.map-name:hover { border-color: var(--accent); }
+.map-name[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.map-row h2 { flex: 1; }
+
+/* Buttons for dates and basemaps: as many columns as fit --label-width (set by the script), at most 5 */
+.choice { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(var(--label-width), (100% - 16px) / 5)), 1fr)); gap: 4px; min-width: 0; margin: 10px 0 0; padding: 0; border: 0; }
+.choice label { position: relative; min-width: 0; }
+.choice input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.choice span {
+  display: block;
+  padding: 5px 4px;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.choice input:hover + span { border-color: var(--accent); }
+.choice input:checked + span { background: var(--accent); border-color: var(--accent); color: #fff; }
+.choice input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.opacity { display: flex; align-items: center; gap: 10px; margin-top: 10px; color: var(--muted); font-size: 13px; }
+.opacity input { flex: 1; min-width: 0; accent-color: var(--accent); }
+
+/* Legend, in its own box above the scale bar */
+.legend-panel {
+  left: 12px;
+  bottom: 44px;
+  /* --legend-width is the width chosen in the builder; without one the text decides */
+  width: var(--legend-width, auto);
+  min-width: min(180px, var(--legend-width, 180px));
+  max-width: min(var(--legend-width, 280px), 100% - var(--panel-width) - 24px);
+  max-height: calc(100% - 140px);
+}
+.legend-panel.collapsed { width: auto; }
+.legend { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+.legend li { display: flex; gap: 8px; padding: 2px 0; }
+.swatch { flex: none; width: 16px; height: 16px; margin-top: 1px; border: 1px solid rgba(0, 0, 0, 0.25); border-radius: 2px; }
+.ramp { height: 12px; border: 1px solid rgba(0, 0, 0, 0.25); border-radius: 2px; }
+.ramp-ends { display: flex; justify-content: space-between; font-size: 13px; font-variant-numeric: tabular-nums; }
+
+.message {
+  position: absolute;
+  z-index: 2000;
+  left: 50%;
+  bottom: 32px;
+  transform: translateX(-50%);
+  width: min(480px, calc(100% - 24px));
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid #b3261e;
+  border-radius: 6px;
+}
+
+@media (max-width: 640px) {
+  #map { right: 0; }
+  .side-panel, .side-panel.collapsed { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-width: none; height: auto; max-height: 45%; border-width: 1px 0 0; border-radius: 0; }
+  .legend-panel { top: 12px; bottom: auto; max-width: calc(100% - 76px); max-height: 40%; }
+  .leaflet-bottom { bottom: var(--panel-height, 0); }
+  .message { top: 12px; bottom: auto; }
+}

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="generator" content="WebMapBuilder">
+  <meta name="description" content="Download here">
+  <title>Dummy maps</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="src/vendor/leaflet.css">
+  <link rel="stylesheet" href="src/css/style.css?v=df88fb95">
+</head>
+<body>
+  <aside id="panel" class="panel side-panel" aria-label="Map controls">
+    <header class="panel-head">
+      <h1>Dummy maps</h1>
+      <button class="fold" type="button" aria-expanded="true" aria-controls="panel-body">Hide</button>
+    </header>
+    <div id="panel-body" class="panel-body">
+      <div id="maps"></div>
+      <div id="basemaps"></div>
+      <section class="map-item about">
+        <h2>Description</h2>
+        <div class="description"><a href="#" target="_blank" rel="noopener">Download here</a></div>
+      </section>
+    </div>
+  </aside>
+  <aside id="legend" class="panel legend-panel" aria-labelledby="legend-title" hidden>
+    <header class="panel-head">
+      <h2 id="legend-title">Legend</h2>
+      <button class="fold" type="button" aria-expanded="true" aria-controls="legend-body">Hide</button>
+    </header>
+    <div id="legend-body" class="panel-body"></div>
+  </aside>
+  <main id="map" aria-label="Map"></main>
+  <div id="message" class="message" role="alert" hidden></div>
+
+  <script src="src/vendor/leaflet.js"></script>
+  <script src="src/vendor/pmtiles.js"></script>
+  <script src="src/js/app.js?v=df88fb95" data-build="df88fb95"></script>
+</body>
+</html>

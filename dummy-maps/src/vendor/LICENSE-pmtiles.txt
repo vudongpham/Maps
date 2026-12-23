@@ -1,0 +1,3 @@
+PMTiles (pmtiles.js 4.5.0), https://github.com/protomaps/PMTiles
+Published on npm by Protomaps under the BSD-3-Clause license:
+https://opensource.org/license/bsd-3-clause
