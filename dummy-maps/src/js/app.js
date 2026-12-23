@@ -4,6 +4,7 @@
 
   const BUILD = document.currentScript.dataset.build;
   const MAX_CACHED_TILES = 600;
+  const PRELOAD_BYTES = 4e6; // most to download ahead for the other dates, each time the view changes
 
   const OSM = {
     url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
@@ -30,6 +31,7 @@
       this.partial = new pmtiles.FetchSource(url);
       this.tested = false;
       this.whole = null;
+      this.received = 0; // bytes downloaded so far
     }
 
     getKey() { return this.url; }
@@ -41,15 +43,21 @@
           headers: { Range: `bytes=${offset}-${offset + length - 1}` },
         });
         this.tested = true;
-        if (response.status === 200) this.whole = response.arrayBuffer();
+        if (response.status === 200) {
+          this.whole = response.arrayBuffer();
+          this.received += (await this.whole).byteLength;
+        }
         else if (response.status !== 206) throw new Error(`the server answered ${response.status}`);
         else {
           const tag = response.headers.get("ETag");
+          this.received += length;
           return { data: await response.arrayBuffer(), etag: tag && !tag.startsWith("W/") ? tag : undefined };
         }
       }
       if (this.whole) return { data: (await this.whole).slice(offset, offset + length) };
-      return this.partial.getBytes(offset, length, signal, etag);
+      const part = await this.partial.getBytes(offset, length, signal, etag);
+      this.received += part.data.byteLength;
+      return part;
     }
   }
 
@@ -57,7 +65,8 @@
      switching back and forth between dates is instant. */
   const PMTilesLayer = L.GridLayer.extend({
     initialize(url, options) {
-      this._source = new pmtiles.PMTiles(new FileSource(url));
+      this._file = new FileSource(url);
+      this._source = new pmtiles.PMTiles(this._file);
       this._cache = new Map();
       L.GridLayer.prototype.initialize.call(this, options);
       this.on("tileunload", (e) => e.tile.abort && e.tile.abort.abort());
@@ -78,9 +87,27 @@
       return blob;
     },
 
+    /* For the layer as a whole. Leaflet's own version fades every tile in again. */
+    setOpacity(opacity) {
+      this.options.opacity = opacity;
+      if (this._container) L.DomUtil.setOpacity(this._container, opacity);
+      return this;
+    },
+
+    /* Fetch the tiles that `shown` has on screen, so that changing to this layer
+       needs no download. Returns the number of bytes this took. */
+    async preload(shown, signal) {
+      if (Math.min(shown._tileZoom, this.options.maxNativeZoom) !== shown._tileZoom) return 0;
+      const before = this._file.received;
+      const wanted = Object.values(shown._tiles).filter((tile) => tile.current);
+      await Promise.all(wanted.map((tile) => this._blob(tile.coords, signal)));
+      return this._file.received - before;
+    },
+
     createTile(coords, done) {
       const img = document.createElement("img");
       img.alt = "";
+      img.decoding = "sync"; // drawn at once when the date changes, not a moment later
       img.abort = new AbortController();
       this._blob(coords, img.abort.signal).then((blob) => {
         if (!blob) return done(null, img);
@@ -197,7 +224,7 @@
         tileType: config.tileType,
         className: config.pixelated ? "pixelated" : "",
         noWrap: true,
-      }).on("sourceerror", ({ error }) => {
+      }).on("load", () => this.preload()).on("sourceerror", ({ error }) => {
         console.error(layer.file, error);
         showMessage(`Could not load "${[config.name, layer.label].join(" ").trim()}" from src/${layer.file} (${error.message}).`);
       }));
@@ -215,20 +242,43 @@
         this.layers.forEach((layer) => layer !== next && layer.remove());
       };
       if (!this.visible) return;
-      next.off("load", next.onReady);
+      if (next.onReady) next.off("load", next.onReady);
       next.onReady = finish;
       if (this.map.hasLayer(next)) return finish();
       next.setOpacity(this.layers.some((layer) => this.map.hasLayer(layer)) ? 0 : this.opacity);
       next.setZIndex(this.zIndex);
       next.once("load", finish);
+      if (this.preloading) this.preloading.abort(); // the chosen date goes first
       next.addTo(this.map);
+      if (!next.isLoading()) finish(); // nothing of it is in view
+    }
+
+    /* Once the shown date is complete, load the same view of the others, nearest dates first. */
+    async preload() {
+      if (this.preloading) this.preloading.abort();
+      const shown = this.layers[this.index];
+      const saving = navigator.connection && navigator.connection.saveData;
+      if (!this.active || !this.visible || saving || !this.map.hasLayer(shown) || shown.isLoading()) return;
+      const { signal } = this.preloading = new AbortController();
+      const distance = (layer) => Math.abs(this.layers.indexOf(layer) - this.index);
+      const others = this.layers.filter((layer) => layer !== shown).sort((a, b) => distance(a) - distance(b));
+      let bytes = 0;
+      try {
+        for (const layer of others) {
+          if (signal.aborted || bytes > PRELOAD_BYTES) return;
+          bytes += await layer.preload(shown, signal);
+        }
+      } catch (error) {
+        if (!signal.aborted) console.warn("Loading ahead stopped", error); // reported if the date is chosen
+      }
     }
 
     setVisible(visible) {
       this.visible = visible;
       this.app.updateLegend();
-      if (visible) this.show(this.index);
-      else this.layers.forEach((layer) => layer.remove());
+      if (visible) return this.show(this.index);
+      if (this.preloading) this.preloading.abort();
+      this.layers.forEach((layer) => layer.remove());
     }
 
     setOpacity(opacity) {
@@ -238,6 +288,8 @@
     }
 
     setActive(active) {
+      this.active = active;
+      this.preload();
       this.zIndex = active ? 10 : 1;
       this.layers.forEach((layer) => layer.setZIndex(this.zIndex));
       if (this.button) this.button.setAttribute("aria-pressed", String(active));
@@ -302,7 +354,11 @@
 
   function start(config) {
     const deepest = Math.max(...config.maps.flatMap((m) => m.layers.map((l) => l.maxZoom)));
-    const map = L.map("map", { zoomControl: false, maxZoom: Math.max(18, deepest + 2), minZoom: 1 });
+    const map = L.map("map", {
+      zoomControl: false,
+      fadeAnimation: false, // a fade would show the bare basemap at every change of date
+      maxZoom: Math.max(18, deepest + 2), minZoom: 1,
+    });
     /* The legend is at the top left on phones, so the zoom buttons go right there. */
     const zoomCorner = () => (narrow.matches ? "topright" : "topleft");
     const zoom = L.control.zoom({ position: zoomCorner() }).addTo(map);

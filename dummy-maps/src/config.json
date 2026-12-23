@@ -66,7 +66,7 @@
     {
      "label": "1985",
      "file": "data/map-1-1985.pmtiles",
-     "key": "db004acc78f4",
+     "key": "69a7342f98a6",
      "maxZoom": 9,
      "bounds": [
       [
@@ -82,7 +82,7 @@
     {
      "label": "1988",
      "file": "data/map-1-1988.pmtiles",
-     "key": "863be2a66711",
+     "key": "17a02ce138a3",
      "maxZoom": 9,
      "bounds": [
       [
@@ -98,7 +98,7 @@
     {
      "label": "1991",
      "file": "data/map-1-1991.pmtiles",
-     "key": "bb40fb416b69",
+     "key": "76cb28cdee0e",
      "maxZoom": 9,
      "bounds": [
       [
@@ -114,7 +114,7 @@
     {
      "label": "1994",
      "file": "data/map-1-1994.pmtiles",
-     "key": "2c4145c2b393",
+     "key": "cd0f120076b7",
      "maxZoom": 9,
      "bounds": [
       [
@@ -130,7 +130,7 @@
     {
      "label": "1997",
      "file": "data/map-1-1997.pmtiles",
-     "key": "d25d3f297116",
+     "key": "80e7caec1805",
      "maxZoom": 9,
      "bounds": [
       [
@@ -146,7 +146,7 @@
     {
      "label": "2000",
      "file": "data/map-1-2000.pmtiles",
-     "key": "24215d80272e",
+     "key": "22f6a02b5b06",
      "maxZoom": 9,
      "bounds": [
       [
@@ -162,7 +162,7 @@
     {
      "label": "2003",
      "file": "data/map-1-2003.pmtiles",
-     "key": "14e1e7dde197",
+     "key": "8422d583714f",
      "maxZoom": 9,
      "bounds": [
       [
@@ -178,7 +178,7 @@
     {
      "label": "2006",
      "file": "data/map-1-2006.pmtiles",
-     "key": "d28f7edcf91d",
+     "key": "b5133f0f25a8",
      "maxZoom": 9,
      "bounds": [
       [
@@ -194,7 +194,7 @@
     {
      "label": "2009",
      "file": "data/map-1-2009.pmtiles",
-     "key": "9b0d56c1c18b",
+     "key": "88e0e0d17e28",
      "maxZoom": 9,
      "bounds": [
       [
@@ -210,7 +210,7 @@
     {
      "label": "2012",
      "file": "data/map-1-2012.pmtiles",
-     "key": "f922db17941e",
+     "key": "c05017effa09",
      "maxZoom": 9,
      "bounds": [
       [
@@ -226,7 +226,7 @@
     {
      "label": "2015",
      "file": "data/map-1-2015.pmtiles",
-     "key": "925954648064",
+     "key": "b0a721218e46",
      "maxZoom": 9,
      "bounds": [
       [
@@ -242,7 +242,7 @@
     {
      "label": "2018",
      "file": "data/map-1-2018.pmtiles",
-     "key": "1aab7ee40625",
+     "key": "87598f6e00b4",
      "maxZoom": 9,
      "bounds": [
       [
@@ -258,7 +258,7 @@
     {
      "label": "2021",
      "file": "data/map-1-2021.pmtiles",
-     "key": "7f1d554a24ab",
+     "key": "be016aca46d5",
      "maxZoom": 9,
      "bounds": [
       [
@@ -274,7 +274,7 @@
     {
      "label": "2024",
      "file": "data/map-1-2024.pmtiles",
-     "key": "ce858ee73732",
+     "key": "2c9dda0a2c0e",
      "maxZoom": 9,
      "bounds": [
       [
