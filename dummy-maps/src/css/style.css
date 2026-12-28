@@ -131,6 +131,17 @@ h2 { margin: 0; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
 .ramp { height: 12px; border: 1px solid rgba(0, 0, 0, 0.25); border-radius: 2px; }
 .ramp-ends { display: flex; justify-content: space-between; font-size: 13px; font-variant-numeric: tabular-nums; }
 
+/* The box at a clicked place */
+.leaflet-popup-content-wrapper { border-radius: 6px; color: var(--ink); }
+.leaflet-popup-content { margin: 12px 16px; line-height: 1.45; }
+.leaflet-popup-content h2 { margin-right: 12px; }
+.place { margin: 6px 0 0; }
+.place div + div { margin-top: 6px; }
+.place dt { color: var(--muted); }
+.place dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.ramp { position: relative; }
+.ramp-mark { position: absolute; top: -3px; bottom: -3px; width: 4px; margin-left: -2px; background: var(--ink); border: 1px solid #fff; }
+
 .message {
   position: absolute;
   z-index: 2000;

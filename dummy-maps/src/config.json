@@ -1,25 +1,24 @@
 {
  "generator": "WebMapBuilder",
- "title": "Dummy maps",
- "description": "<a href=\"#\">Download here</a>",
+ "title": "Crop map",
+ "description": "Historical crop mapping.\nBoth models are trained with only 2017 data",
  "basemaps": [
-  "osm-grey",
-  "osm",
-  "satellite"
+  "satellite",
+  "osm"
  ],
- "legendWidth": 350,
+ "legendWidth": null,
  "maps": [
   {
    "id": "map-1",
    "name": "Map 1",
    "bounds": [
     [
-     47.17128400472008,
-     5.4681709041052065
+     37.48736638039073,
+     -121.59415871553885
     ],
     [
-     55.11409651735429,
-     15.49608623297278
+     38.30831747083204,
+     -120.89274407199804
     ]
    ],
    "opacity": 1.0,
@@ -29,261 +28,104 @@
     "type": "classes",
     "items": [
      {
-      "color": "#dcdcdc",
-      "label": "1. Background classes"
+      "color": "#f0c808",
+      "label": "0. Grain and hay",
+      "value": "0"
      },
      {
-      "color": "#8f9e00",
-      "label": "2. Grassland"
+      "color": "#e66100",
+      "label": "1. Field crops",
+      "value": "1"
      },
      {
-      "color": "#009600",
-      "label": "3. Forest"
+      "color": "#8fd14f",
+      "label": "2. Alfalfa and pasture",
+      "value": "2"
      },
      {
-      "color": "#0000ff",
-      "label": "4. Water"
+      "color": "#e7298a",
+      "label": "3. Truck crops",
+      "value": "3"
      },
      {
-      "color": "#f0e442",
-      "label": "5. Natural or restored fen, and peaty wetland"
+      "color": "#00693e",
+      "label": "4. Orchards",
+      "value": "4"
      },
      {
-      "color": "#52c3dc",
-      "label": "6. Salt marsh"
+      "color": "#5e2ca5",
+      "label": "5. Vineyards",
+      "value": "5"
      },
      {
-      "color": "#d55e00",
-      "label": "7. Cut-over raised bog"
-     },
-     {
-      "color": "#cc79a7",
-      "label": "8. Natural or restored transitional and raised bog"
+      "color": "#8c6d46",
+      "label": "6. Idle / fallow",
+      "value": "6"
      }
     ]
    },
    "layers": [
     {
-     "label": "1985",
-     "file": "data/map-1-1985.pmtiles",
-     "key": "69a7342f98a6",
-     "maxZoom": 9,
+     "label": "Pixel-based (1988)",
+     "file": "data/map-1-pixel-based-1988.pmtiles",
+     "key": "23124a46bc54",
+     "maxZoom": 12,
      "bounds": [
       [
-       47.17128400472008,
-       5.4681709041052065
+       37.48736638039073,
+       -121.59415871553885
       ],
       [
-       55.11409651735429,
-       15.49608623297278
+       38.30831747083204,
+       -120.89274407199804
       ]
      ]
     },
     {
-     "label": "1988",
-     "file": "data/map-1-1988.pmtiles",
-     "key": "17a02ce138a3",
-     "maxZoom": 9,
+     "label": "Segmentation (1988)",
+     "file": "data/map-1-segmentation-1988.pmtiles",
+     "key": "73e7b4078c7b",
+     "maxZoom": 12,
      "bounds": [
       [
-       47.17128400472008,
-       5.4681709041052065
+       37.48736638039073,
+       -121.59415871553885
       ],
       [
-       55.11409651735429,
-       15.49608623297278
+       38.30831747083204,
+       -120.89274407199804
       ]
      ]
     },
     {
-     "label": "1991",
-     "file": "data/map-1-1991.pmtiles",
-     "key": "76cb28cdee0e",
-     "maxZoom": 9,
+     "label": "Pixel-based (1996)",
+     "file": "data/map-1-pixel-based-1996.pmtiles",
+     "key": "bbe485ce54fa",
+     "maxZoom": 12,
      "bounds": [
       [
-       47.17128400472008,
-       5.4681709041052065
+       37.48736638039073,
+       -121.59415871553885
       ],
       [
-       55.11409651735429,
-       15.49608623297278
+       38.30831747083204,
+       -120.89274407199804
       ]
      ]
     },
     {
-     "label": "1994",
-     "file": "data/map-1-1994.pmtiles",
-     "key": "cd0f120076b7",
-     "maxZoom": 9,
+     "label": "Segmentation (1996)",
+     "file": "data/map-1-segmentation-1996.pmtiles",
+     "key": "ad7fd16eba5e",
+     "maxZoom": 12,
      "bounds": [
       [
-       47.17128400472008,
-       5.4681709041052065
+       37.48736638039073,
+       -121.59415871553885
       ],
       [
-       55.11409651735429,
-       15.49608623297278
-      ]
-     ]
-    },
-    {
-     "label": "1997",
-     "file": "data/map-1-1997.pmtiles",
-     "key": "80e7caec1805",
-     "maxZoom": 9,
-     "bounds": [
-      [
-       47.17128400472008,
-       5.4681709041052065
-      ],
-      [
-       55.11409651735429,
-       15.49608623297278
-      ]
-     ]
-    },
-    {
-     "label": "2000",
-     "file": "data/map-1-2000.pmtiles",
-     "key": "22f6a02b5b06",
-     "maxZoom": 9,
-     "bounds": [
-      [
-       47.17128400472008,
-       5.4681709041052065
-      ],
-      [
-       55.11409651735429,
-       15.49608623297278
-      ]
-     ]
-    },
-    {
-     "label": "2003",
-     "file": "data/map-1-2003.pmtiles",
-     "key": "8422d583714f",
-     "maxZoom": 9,
-     "bounds": [
-      [
-       47.17128400472008,
-       5.4681709041052065
-      ],
-      [
-       55.11409651735429,
-       15.49608623297278
-      ]
-     ]
-    },
-    {
-     "label": "2006",
-     "file": "data/map-1-2006.pmtiles",
-     "key": "b5133f0f25a8",
-     "maxZoom": 9,
-     "bounds": [
-      [
-       47.17128400472008,
-       5.4681709041052065
-      ],
-      [
-       55.11409651735429,
-       15.49608623297278
-      ]
-     ]
-    },
-    {
-     "label": "2009",
-     "file": "data/map-1-2009.pmtiles",
-     "key": "88e0e0d17e28",
-     "maxZoom": 9,
-     "bounds": [
-      [
-       47.17128400472008,
-       5.4681709041052065
-      ],
-      [
-       55.11409651735429,
-       15.49608623297278
-      ]
-     ]
-    },
-    {
-     "label": "2012",
-     "file": "data/map-1-2012.pmtiles",
-     "key": "c05017effa09",
-     "maxZoom": 9,
-     "bounds": [
-      [
-       47.17128400472008,
-       5.4681709041052065
-      ],
-      [
-       55.11409651735429,
-       15.49608623297278
-      ]
-     ]
-    },
-    {
-     "label": "2015",
-     "file": "data/map-1-2015.pmtiles",
-     "key": "b0a721218e46",
-     "maxZoom": 9,
-     "bounds": [
-      [
-       47.17128400472008,
-       5.4681709041052065
-      ],
-      [
-       55.11409651735429,
-       15.49608623297278
-      ]
-     ]
-    },
-    {
-     "label": "2018",
-     "file": "data/map-1-2018.pmtiles",
-     "key": "87598f6e00b4",
-     "maxZoom": 9,
-     "bounds": [
-      [
-       47.17128400472008,
-       5.4681709041052065
-      ],
-      [
-       55.11409651735429,
-       15.49608623297278
-      ]
-     ]
-    },
-    {
-     "label": "2021",
-     "file": "data/map-1-2021.pmtiles",
-     "key": "be016aca46d5",
-     "maxZoom": 9,
-     "bounds": [
-      [
-       47.17128400472008,
-       5.4681709041052065
-      ],
-      [
-       55.11409651735429,
-       15.49608623297278
-      ]
-     ]
-    },
-    {
-     "label": "2024",
-     "file": "data/map-1-2024.pmtiles",
-     "key": "2c9dda0a2c0e",
-     "maxZoom": 9,
-     "bounds": [
-      [
-       47.17128400472008,
-       5.4681709041052065
-      ],
-      [
-       55.11409651735429,
-       15.49608623297278
+       38.30831747083204,
+       -120.89274407199804
       ]
      ]
     }

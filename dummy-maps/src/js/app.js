@@ -104,6 +104,24 @@
       return this._file.received - before;
     },
 
+    /* Colour [r, g, b, a] at a place, from the most detailed tile, or null where the layer is empty. */
+    async colorAt(latlng) {
+      const z = this.options.maxNativeZoom;
+      if (!L.latLngBounds(this.options.bounds).contains(latlng)) return null;
+      // clicks fall exactly on pixel corners, so without the nudge rounding could pick the pixel before
+      const point = L.CRS.EPSG3857.latLngToPoint(latlng, z).add([1e-6, 1e-6]).floor();
+      const tile = point.divideBy(256).floor();
+      const blob = await this._blob({ x: tile.x, y: tile.y, z });
+      if (!blob) return null;
+      const image = await createImageBitmap(blob);
+      const context = Object.assign(document.createElement("canvas"), { width: 1, height: 1 })
+        .getContext("2d", { willReadFrequently: true });
+      context.drawImage(image, tile.x * 256 - point.x, tile.y * 256 - point.y);
+      image.close();
+      const color = context.getImageData(0, 0, 1, 1).data;
+      return color[3] ? [...color] : null;
+    },
+
     createTile(coords, done) {
       const img = document.createElement("img");
       img.alt = "";
@@ -207,6 +225,122 @@
     return [];
   }
 
+  /* [r, g, b] of a legend colour, which is #rrggbb or rgba(...). */
+  function parseColor(css) {
+    const parts = css[0] === "#" ? css.match(/[0-9a-f]{2}/gi).map((hex) => parseInt(hex, 16)) : css.match(/[\d.]+/g).map(Number);
+    return parts.slice(0, 3);
+  }
+
+  const distance = (a, b) => a.reduce((sum, v, i) => sum + (v - b[i]) ** 2, 0);
+
+  /* The value at a share t (0 to 1) of a scale. Colours have 256 steps, so more digits would mean nothing. */
+  function scaleValue(t, { low, high, open }) {
+    const digits = Math.min(Math.max(Math.ceil(-Math.log10((high - low) / 255 || 1)), 0), 20);
+    const text = String(Number((low + t * (high - low)).toFixed(digits)));
+    if (open && t <= 0) return `≤ ${text}`;
+    return open && t >= 1 ? `≥ ${text}` : text;
+  }
+
+  /* Tiles hold colours, not data, so the pixel value comes from finding the colour in the legend:
+     the value itself for classes, an approximate one for ramps and images. */
+  function identify(legend, color) {
+    const rgb = color.slice(0, 3);
+    if (legend.type === "classes") {
+      const far = legend.items.map((item) => distance(rgb, parseColor(item.color)));
+      const found = legend.items.filter((_, i) => far[i] === Math.min(...far)); // several if they share a colour
+      const both = (key) => [...new Set(found.map((item) => item[key]))].join(" or ");
+      return { value: both("value"), legend: buildLegend({ type: "classes", items: [{ color: found[0].color, label: both("label") }] }) };
+    }
+    if (legend.type === "ramp") {
+      const stops = legend.stops.map((stop) => ({ at: stop.at, color: parseColor(stop.color) }));
+      let best = { far: Infinity, at: 0 };
+      stops.forEach((b, i) => {
+        const a = stops[Math.max(i - 1, 0)];
+        const length = distance(a.color, b.color);
+        const along = length ? rgb.reduce((sum, v, k) => sum + (v - a.color[k]) * (b.color[k] - a.color[k]), 0) / length : 0;
+        const t = Math.min(Math.max(along, 0), 1);
+        const far = distance(rgb, a.color.map((v, k) => v + t * (b.color[k] - v)));
+        if (far < best.far) best = { far, at: a.at + t * (b.at - a.at) };
+      });
+      const [bar, ends] = buildLegend(legend);
+      const mark = element("span", "ramp-mark");
+      mark.style.left = `${best.at}%`;
+      bar.append(mark);
+      const value = scaleValue(best.at / 100, legend.scale);
+      return { value: /[≤≥]/.test(value) ? value : `about ${value}`, legend: [bar, ends] };
+    }
+    return { value: `about ${rgb.map((v, i) => scaleValue(v / 255, legend.scales[i])).join(", ")}`, legend: [] };
+  }
+
+  /* The pin a click leaves on the map, with a box about that place. */
+  class Pin {
+    constructor(map, candidates) {
+      this.map = map;
+      this.candidates = candidates; // returns the maps to look at, first choice first
+      this.title = element("h2");
+      this.rows = element("dl", "place");
+      const row = (name) => {
+        const box = element("div");
+        const value = element("dd");
+        box.append(element("dt", "", name), value);
+        this.rows.append(box);
+        return value;
+      };
+      [this.value, this.legend, this.coordinate] = ["Pixel value", "Legend", "Coordinate"].map(row);
+      const content = element("div");
+      content.append(this.title, this.rows);
+      this.popup = L.popup({ minWidth: 220, maxWidth: 220, autoClose: false, closeOnClick: false }).setContent(content);
+      this.marker = L.marker([0, 0], { interactive: false, keyboard: false, alt: "Chosen place" }).bindPopup(this.popup);
+      this.marker.on("popupclose", () => this.marker.remove());
+      map.on("click", ({ latlng }) => this.place(latlng));
+    }
+
+    async place(latlng) {
+      const { lat, lng } = latlng.wrap();
+      this.coordinate.textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+      const [first] = this.candidates();
+      this.fill(first ? first.title() : "", "…", ["…"]);
+      const { paddingTopLeft: [left, top], paddingBottomRight } = viewOptions();
+      const folded = narrow.matches && !legendBox.hidden && legendBox.classList.contains("collapsed");
+      Object.assign(this.popup.options, { // keep the box clear of the legend, which is at the top on phones
+        autoPanPaddingTopLeft: [left, folded ? legendBox.offsetTop + legendBox.offsetHeight + 8 : top],
+        autoPanPaddingBottomRight: paddingBottomRight,
+      });
+      this.marker.setLatLng(latlng).addTo(this.map).openPopup();
+      if (await this.refresh()) this.popup.update(); // a long class name can make the box higher
+    }
+
+    /* Read the pinned place again, as after a change of date. Returns whether this is still the latest request. */
+    async refresh() {
+      if (!this.map.hasLayer(this.marker)) return false;
+      const request = this.request = {};
+      const latlng = this.marker.getLatLng();
+      const items = this.candidates();
+      let result;
+      try {
+        result = { item: items[0], value: "No data", legend: [] };
+        for (const item of items) {
+          const color = await item.layers[item.index].colorAt(latlng);
+          if (request !== this.request) return false;
+          if (color) { result = { item, ...identify(item.config.legend, color) }; break; }
+        }
+      } catch (error) {
+        if (request !== this.request) return false;
+        console.error(error);
+        result = { item: items[0], value: "Could not be loaded", legend: [] };
+      }
+      this.fill(result.item ? result.item.title() : "", result.value, result.legend);
+      return true;
+    }
+
+    fill(title, value, legend) {
+      this.title.textContent = title;
+      this.value.textContent = value;
+      this.legend.replaceChildren(...legend);
+      this.legend.parentElement.hidden = !legend.length;
+    }
+  }
+
   /* One map of the project: its time layers, its place in the panel and its state. */
   class MapItem {
     constructor(map, config, app) {
@@ -232,6 +366,12 @@
       this.show(this.index);
     }
 
+    /* Name and, in a time series, the date shown. */
+    title() {
+      const { name, layers } = this.config;
+      return layers.length > 1 ? `${name}, ${layers[this.index].label}` : name;
+    }
+
     /* Bring a date up. The old one stays until the new one has loaded, so nothing flickers. */
     show(index) {
       this.index = index;
@@ -242,6 +382,7 @@
         this.layers.forEach((layer) => layer !== next && layer.remove());
       };
       if (!this.visible) return;
+      this.app.updatePin();
       if (next.onReady) next.off("load", next.onReady);
       next.onReady = finish;
       if (this.map.hasLayer(next)) return finish();
@@ -366,6 +507,9 @@
     L.control.scale({ position: "bottomleft", imperial: false }).addTo(map);
     addBasemaps(map, config.basemaps);
 
+    /* A click asks the map in use first, then the others that are shown, topmost first. */
+    const pin = new Pin(map, () => [active, ...items.filter((item) => item !== active).reverse()].filter((item) => item.visible));
+
     if (config.legendWidth) legendBox.style.setProperty("--legend-width", `${config.legendWidth}px`);
 
     let active = null;
@@ -377,7 +521,9 @@
         legendBox.hidden = !content.length;
         document.getElementById("legend-title").textContent = app.several ? active.config.name : "Legend";
         document.getElementById("legend-body").replaceChildren(...content);
+        pin.refresh();
       },
+      updatePin() { pin.refresh(); },
       activate(item, animate) {
         active = item;
         items.forEach((other) => other.setActive(other === item));
